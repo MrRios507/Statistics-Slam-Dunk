@@ -141,3 +141,93 @@ p3 <- ggplot(draft, aes(x = Year, y = WS)) +
   theme(plot.title = element_text(face = "bold"))
 
 print(p3)
+
+### TABLES
+
+draft %>%
+  summarize(MIN = min(WS),
+            LQ = quantile(WS, .25),
+            UQ = quantile(WS, .75),
+            AVG = mean(WS),
+            M = median(WS),
+            MAX = max(WS)) -> first_tibble
+print(first_tibble)
+
+
+draft %>%
+  group_by(Year) %>%
+  summarize(avg = mean(WS)) -> second_tibble
+print(second_tibble)
+
+
+#### The number of players in the draft data set who accrued 75 or more win shares
+draft %>%
+  group_by(Year) %>%
+  tally(WS >= 75) -> third_tibble
+print(third_tibble)
+
+sqldf("SELECT Player, Pk FROM draft WHERE WS >= 75 AND Year == 2001")
+
+sqldf("SELECT Player, Pk, WS
+      FROM draft WHERE WS >= 75 AND Year == 2003 ORDER BY WS DESC")
+
+#------------------------------------------------------------------
+draft %>%
+  filter(WS >= 75) %>%
+  group_by(Year) %>%
+  summarize(avg = mean(Pk)) -> fourth_tibble
+print(fourth_tibble)
+
+sqldf("SELECT AVG(Pk) FROM draft WHERE WS >= 75")
+#------------------------------------------------------------------
+
+draft %>%
+  filter(WS >= 75) %>%
+  group_by(Year) %>%
+  summarize(med = median(Pk)) -> fifth_tibble
+print(fifth_tibble)  
+
+sqldf("SELECT MEDIAN(Pk) FROM draft WHERE WS >= 75")
+
+#------------------------------------------------------------------
+
+draft %>%
+  filter(WS >= 100) %>%
+  group_by(Year) %>%
+  summarize(avg = mean(Pk)) -> sixth_tibble
+
+sqldf("SELECT AVG(Pk) FROM draft WHERE WS >= 100")
+#------------------------------------------------------------------
+draft %>%
+  filter(WS >= 100) %>%
+  group_by(Year) %>%
+  summarize(med = median(Pk)) -> seventh_tibble
+print(seventh_tibble)
+
+sqldf("SELECT MEDIAN(Pk) FROM draft WHERE WS >= 100")
+#------------------------------------------------------------------
+draft %>%
+  filter(WS <= 25) %>%
+  group_by(Year) %>%
+  summarize(avg = mean(Pk),
+            med = median(Pk)) -> eighth_tibble
+print(eighth_tibble)
+
+sqldf("SELECT AVG(Pk), MEDIAN(Pk) FROM draft WHERE WS <=25")
+#-----------------------------------------------------------------
+draft %>%
+  filter(WS <= 5) %>%
+  group_by(Year) %>%
+  summarize(avg = mean(Pk),
+            med = median(Pk)) -> ninth_tibble
+print(ninth_tibble)
+
+sqldf("SELECT AVG(Pk), MEDIAN(Pk) FROM draft WHERE WS <= 5")
+#-----------------------------------------------------------------
+
+### Count of players in the draft data set where the variable WS is less than 5
+sqldf("SELECT COUNT(*) FROM draft WHERE WS < 5")
+
+
+### The number of players in draft who finished their NBA careers with a negative numbers of win shares
+sqldf("SELECT COUNT(*) FROM draft WHERE WS < 0")
